@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f9e8e8">
+<meta name="apple-mobile-web-app-title" content="Crochet ✿">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Crochet Counter ✿</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose-poudre: #f9e8e8;
+    --rose-doux: #f2c4c4;
+    --rose-vif: #e8a0a0;
+    --rose-profond: #c97b7b;
+    --rose-chaud: #d4607a;
+    --creme: #fdf6f0;
+    --creme-fonce: #f5e6de;
+    --beige: #ede0d4;
+    --texte: #5a3a3a;
+    --texte-clair: #9b7070;
+    --blanc: #fffafa;
+    --ombre: rgba(201, 123, 123, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--creme);
+    color: var(--texte);
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* Fond décoratif */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 0%, rgba(242,196,196,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 90% 100%, rgba(249,232,232,0.6) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(253,246,240,0.8) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 0 0 100px;
+    min-height: 100dvh;
+  }
+
+  /* HEADER */
+  header {
+    padding: 52px 24px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  .logo-yarn {
+    font-size: 2.2rem;
+    margin-bottom: 4px;
+    display: block;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: var(--texte);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  header h1 em {
+    color: var(--rose-chaud);
+    font-style: italic;
+  }
+
+  header p {
+    font-size: 0.8rem;
+    color: var(--texte-clair);
+    font-weight: 300;
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* CARD CONFIGURATEUR */
+  .config-card {
+    margin: 8px 16px 0;
+    background: var(--blanc);
+    border-radius: 28px;
+    padding: 24px;
+    box-shadow: 0 4px 24px var(--ombre), 0 1px 0 rgba(255,255,255,0.8) inset;
+    border: 1px solid rgba(242,196,196,0.4);
+  }
+
+  .config-label {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--texte-clair);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .config-label::before, .config-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--beige);
+  }
+
+  .counter-input-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  .btn-stepper {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--rose-doux);
+    background: var(--blanc);
+    color: var(--rose-profond);
+    font-size: 1.4rem;
+    font-weight: 300;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .btn-stepper:active {
+    background: var(--rose-poudre);
+    border-color: var(--rose-vif);
+    transform: scale(0.92);
+  }
+
+  .tour-input {
+    width: 100px;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    font-weight: 400;
+    color: var(--texte);
+    border: none;
+    border-bottom: 2px solid var(--rose-doux);
+    background: transparent;
+    padding: 4px 8px;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  .tour-input::-webkit-inner-spin-button,
+  .tour-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .tour-input:focus {
+    border-bottom-color: var(--rose-chaud);
+  }
+
+  .tours-label {
+    font-size: 0.85rem;
+    color: var(--texte-clair);
+    font-weight: 300;
+  }
+
+  /* BOUTON APPLIQUER */
+  .btn-appliquer {
+    width: 100%;
+    margin-top: 18px;
+    padding: 14px;
+    border-radius: 18px;
+    border: none;
+    background: linear-gradient(135deg, var(--rose-chaud) 0%, var(--rose-profond) 100%);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(212,96,122,0.35);
+  }
+
+  .btn-appliquer:active {
+    transform: scale(0.97);
+    box-shadow: 0 2px 8px rgba(212,96,122,0.25);
+  }
+
+  /* BARRE PROGRESSION */
+  .progress-section {
+    margin: 16px 16px 0;
+    background: var(--blanc);
+    border-radius: 20px;
+    padding: 16px 20px;
+    box-shadow: 0 2px 12px var(--ombre);
+    border: 1px solid rgba(242,196,196,0.3);
+    display: none;
+  }
+
+  .progress-section.visible { display: block; }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-text {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--texte-clair);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .progress-count {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--rose-chaud);
+    font-style: italic;
+  }
+
+  .progress-bar-bg {
+    height: 8px;
+    background: var(--rose-poudre);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose-doux), var(--rose-chaud));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    width: 0%;
+  }
+
+  /* GRILLE DES TOURS */
+  .tours-section {
+    margin: 16px 16px 0;
+    display: none;
+  }
+
+  .tours-section.visible { display: block; }
+
+  .tours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 10px;
+  }
+
+  .tour-item {
+    aspect-ratio: 1;
+    border-radius: 18px;
+    background: var(--blanc);
+    border: 2px solid var(--rose-poudre);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 2px 8px var(--ombre);
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .tour-item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--rose-doux), var(--rose-vif));
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    border-radius: inherit;
+  }
+
+  .tour-item.checked {
+    border-color: var(--rose-chaud);
+    transform: scale(0.97);
+  }
+
+  .tour-item.checked::before { opacity: 1; }
+
+  .tour-item:active { transform: scale(0.9); }
+
+  .tour-numero {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 400;
+    color: var(--texte-clair);
+    position: relative;
+    z-index: 1;
+    transition: color 0.2s;
+  }
+
+  .tour-item.checked .tour-numero { color: white; }
+
+  .tour-check {
+    font-size: 0.85rem;
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.2s;
+    line-height: 1;
+  }
+
+  .tour-item.checked .tour-check { opacity: 1; }
+
+  /* BOUTON RÉINITIALISER */
+  .btn-reset {
+    display: none;
+    margin: 16px 16px 0;
+    width: calc(100% - 32px);
+    padding: 14px;
+    border-radius: 18px;
+    border: 2px solid var(--rose-doux);
+    background: transparent;
+    color: var(--rose-profond);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+
+  .btn-reset.visible { display: block; }
+
+  .btn-reset:active {
+    background: var(--rose-poudre);
+    transform: scale(0.97);
+  }
+
+  /* CONFETTI finish */
+  .finish-banner {
+    display: none;
+    margin: 12px 16px 0;
+    background: linear-gradient(135deg, #fde8e8, #fdf0f0);
+    border: 1.5px solid var(--rose-doux);
+    border-radius: 20px;
+    padding: 16px 20px;
+    text-align: center;
+    animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .finish-banner.visible { display: block; }
+
+  @keyframes popIn {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .finish-banner p {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--rose-chaud);
+  }
+
+  .finish-banner span { font-size: 1.5rem; }
+
+  /* DECORATION bas de page */
+  .footer-deco {
+    text-align: center;
+    padding: 24px 16px 8px;
+    font-size: 1.2rem;
+    opacity: 0.35;
+    letter-spacing: 8px;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 0; }
+
+  /* Animation entrée cases */
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.9); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .tour-item {
+    animation: slideIn 0.3s ease both;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <span class="logo-yarn">🧶</span>
+    <h1>Mon <em>Crochet</em></h1>
+    <p>Compte-tours ✿</p>
+  </header>
+
+  <!-- CONFIG -->
+  <div class="config-card">
+    <div class="config-label">Nombre de tours</div>
+    <div class="counter-input-row">
+      <button class="btn-stepper" id="btnMoins">−</button>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+        <input class="tour-input" type="number" id="nbTours" min="1" max="500" value="10">
+        <span class="tours-label">tours</span>
+      </div>
+      <button class="btn-stepper" id="btnPlus">+</button>
+    </div>
+    <button class="btn-appliquer" id="btnAppliquer">✦ Générer les tours</button>
+  </div>
+
+  <!-- PROGRESSION -->
+  <div class="progress-section" id="progressSection">
+    <div class="progress-header">
+      <span class="progress-text">Progression</span>
+      <span class="progress-count" id="progressCount">0 / 0</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- BRAVO -->
+  <div class="finish-banner" id="finishBanner">
+    <span>🌸</span>
+    <p>Bravo, tous les tours sont terminés !</p>
+    <span>✨</span>
+  </div>
+
+  <!-- GRILLE -->
+  <div class="tours-section" id="toursSection">
+    <div class="tours-grid" id="toursGrid"></div>
+  </div>
+
+  <!-- RESET -->
+  <button class="btn-reset" id="btnReset">↺ Réinitialiser</button>
+
+  <div class="footer-deco">✿ ✦ ✿</div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'crochet_counter_v1';
+
+  // État
+  let state = {
+    nbTours: 10,
+    checked: []
+  };
+
+  // DOM
+  const nbToursInput = document.getElementById('nbTours');
+  const btnMoins = document.getElementById('btnMoins');
+  const btnPlus = document.getElementById('btnPlus');
+  const btnAppliquer = document.getElementById('btnAppliquer');
+  const toursSection = document.getElementById('toursSection');
+  const toursGrid = document.getElementById('toursGrid');
+  const progressSection = document.getElementById('progressSection');
+  const progressCount = document.getElementById('progressCount');
+  const progressBar = document.getElementById('progressBar');
+  const btnReset = document.getElementById('btnReset');
+  const finishBanner = document.getElementById('finishBanner');
+
+  // === STORAGE ===
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) state = JSON.parse(raw);
+    } catch(e) {}
+  }
+
+  // === RENDER ===
+  function renderGrid() {
+    toursGrid.innerHTML = '';
+
+    if (!state.nbTours || state.nbTours < 1) return;
+
+    for (let i = 1; i <= state.nbTours; i++) {
+      const item = document.createElement('div');
+      item.className = 'tour-item' + (state.checked.includes(i) ? ' checked' : '');
+      item.style.animationDelay = Math.min(i * 0.04, 1.2) + 's';
+      item.dataset.tour = i;
+
+      item.innerHTML = `
+        <span class="tour-check">✓</span>
+        <span class="tour-numero">${i}</span>
+      `;
+
+      item.addEventListener('click', () => toggleTour(i));
+      toursGrid.appendChild(item);
+    }
+
+    toursSection.classList.add('visible');
+    progressSection.classList.add('visible');
+    btnReset.classList.add('visible');
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const done = state.checked.length;
+    const total = state.nbTours;
+    const pct = total > 0 ? (done / total) * 100 : 0;
+
+    progressCount.textContent = done + ' / ' + total;
+    progressBar.style.width = pct + '%';
+
+    if (done === total && total > 0) {
+      finishBanner.classList.add('visible');
+    } else {
+      finishBanner.classList.remove('visible');
+    }
+  }
+
+  function toggleTour(num) {
+    const idx = state.checked.indexOf(num);
+    if (idx === -1) {
+      state.checked.push(num);
+    } else {
+      state.checked.splice(idx, 1);
+    }
+    saveState();
+
+    // Update item visually
+    const item = toursGrid.querySelector('[data-tour="' + num + '"]');
+    if (item) {
+      item.classList.toggle('checked', state.checked.includes(num));
+    }
+    updateProgress();
+  }
+
+  function applyTours() {
+    const val = parseInt(nbToursInput.value);
+    if (!val || val < 1) {
+      nbToursInput.value = 1;
+      return;
+    }
+    state.nbTours = Math.min(val, 500);
+    state.checked = [];
+    saveState();
+    renderGrid();
+    finishBanner.classList.remove('visible');
+
+    // Scroll vers la grille
+    setTimeout(() => {
+      toursSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+
+  function reset() {
+    state.checked = [];
+    saveState();
+    // Re-render to uncheck all
+    document.querySelectorAll('.tour-item.checked').forEach(el => el.classList.remove('checked'));
+    updateProgress();
+    finishBanner.classList.remove('visible');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // === EVENTS ===
+  btnMoins.addEventListener('click', () => {
+    const v = parseInt(nbToursInput.value) || 1;
+    nbToursInput.value = Math.max(1, v - 1);
+  });
+
+  btnPlus.addEventListener('click', () => {
+    const v = parseInt(nbToursInput.value) || 1;
+    nbToursInput.value = Math.min(500, v + 1);
+  });
+
+  btnAppliquer.addEventListener('click', applyTours);
+
+  nbToursInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); applyTours(); }
+  });
+
+  btnReset.addEventListener('click', reset);
+
+  // === INIT ===
+  loadState();
+  if (state.nbTours) {
+    nbToursInput.value = state.nbTours;
+    if (state.nbTours > 0) renderGrid();
+  }
+
+  // === SERVICE WORKER ===
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
